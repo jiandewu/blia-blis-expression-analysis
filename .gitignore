@@ -1,0 +1,43 @@
+# R session and IDE files
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# Local environments and secrets
+.env
+.env.*
+!.env.example
+
+# Private or externally obtained inputs
+data/
+raw_data/
+input/
+clinical/
+metadata/
+*.csv
+*.tsv
+*.txt
+*.rdata
+*.RData
+*.rds
+*.RDS
+
+# Generated outputs
+result/
+results/
+figures/
+plots/
+*.png
+*.jpg
+*.jpeg
+*.svg
+
+# Manuscripts and rendered reports
+manuscript/
+reports/
+*.docx
+*.pdf
+*.html
+*.nb.html

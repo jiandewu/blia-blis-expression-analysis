@@ -3,14 +3,16 @@
 # biocLite("limma")
 # biocLite("edgeR")
 library(limma)
-library("rgl")
 library(gplots)
 # library(edgeR)
 
 
-setwd(Sys.getenv("BLIA_BLIS_DATA_DIR", unset = "."))
-hdat <- read.csv(file = "BLIA_Adipose.txt", row.names = 1, sep = "\t")
-pheno <- read.csv(file = "BLIA_Adipose_pheno.txt", sep = "\t")
+data_dir <- Sys.getenv("BLIA_BLIS_DATA_DIR", unset = "data")
+results_dir <- Sys.getenv("BLIA_BLIS_RESULTS_DIR", unset = "results")
+dir.create(results_dir, recursive = TRUE, showWarnings = FALSE)
+
+hdat <- read.csv(file.path(data_dir, "BLIA_Adipose.txt"), row.names = 1, sep = "\t")
+pheno <- read.csv(file.path(data_dir, "BLIA_Adipose_pheno.txt"), sep = "\t")
 
 #---hdat <- apply(hdat, 2, function(x) log2(x+1))
 
@@ -49,17 +51,17 @@ fit1 <- contrasts.fit(fit, c(-1,1))
 fit1 <- eBayes(fit1)
 volcanoplot(fit1,  main = "BLIA vs Adipose")
 
-write.table(topTable(fit1, number=dim(fit1)[1]), file = "result/BLIA_Adipose_p.txt", sep="\t", quote = F, row.names=T)
-write.table(hdat, file = "result/BLIA_Adipose_exp.txt", sep="\t", quote = F, row.names=T)
+write.table(topTable(fit1, number=dim(fit1)[1]), file = file.path(results_dir, "BLIA_Adipose_p.txt"), sep="\t", quote = F, row.names=T)
+write.table(hdat, file = file.path(results_dir, "BLIA_Adipose_exp.txt"), sep="\t", quote = F, row.names=T)
 
 nrow(topTable(fit1, coef=1, number=54675, lfc=2, p.value = 0.05))
 probeset.list1 <- topTable(fit1, coef=1, number=54675, lfc=2, p.value = 0.05)
 head(probeset.list1)
-write.table(probeset.list1, file = "result/BLIA_Adipose_lfc2_p0.05.txt", sep="\t", quote = F, row.names=T)
+write.table(probeset.list1, file = file.path(results_dir, "BLIA_Adipose_lfc2_p0.05.txt"), sep="\t", quote = F, row.names=T)
 
 genes <- rownames(probeset.list1)
 head(genes)
 sign_exp <- hdat[genes,]
 head(sign_exp)
-write.table(sign_exp, file = "result/BLIA_Adipose_lfc2_p0.05_exp.txt", sep="\t", quote = F, row.names=T)
+write.table(sign_exp, file = file.path(results_dir, "BLIA_Adipose_lfc2_p0.05_exp.txt"), sep="\t", quote = F, row.names=T)
 

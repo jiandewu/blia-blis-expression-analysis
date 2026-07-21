@@ -4,8 +4,8 @@ library(edgeR)
 
 options(stringsAsFactors = FALSE)
 
-setwd(Sys.getenv("BLIA_BLIS_DATA_DIR", unset = "."))
-rawdata <- read.table("BLIA_Adipose_v2.txt", header = TRUE, sep="\t")
+data_dir <- Sys.getenv("BLIA_BLIS_DATA_DIR", unset = "data")
+rawdata <- read.table(file.path(data_dir, "BLIA_Adipose_v2.txt"), header = TRUE, sep="\t")
 # rawdata <- rawdata[, !(colnames(rawdata) %in% c("CONTROLLED_SAMPLE_ID"))]
 
 # Find error symbols
@@ -27,14 +27,11 @@ sort(rawdata[rawdata[,1] %in% n_occur$Var1[n_occur$Freq > 1],1])
 # Rename duplicate rows
 row.names(rawdata) <- ave(as.character(rawdata[,1]), rawdata[,1], FUN=function(x) if (length(x)>1) paste0(x[1], '(', seq_along(x), ')') else x[1])
 
-row.names(rawdata) <- rawdata[,1]
+race <- droplevels(as.factor(unlist(rawdata[1, -1], use.names = FALSE)))
+data1 <- DGEList(counts = rawdata[-1, -1], group = race)
+data1$samples$race <- race
 
-data1 <- DGEList(counts = rawdata[-1,-1])
-
-grouplevel <- as.factor(rawdata[1,-1])
-data1$samples$group <- grouplevel
-
-table(data1$samples$group,data1$samples$race)
+table(race)
 #----------------#
 #          Black White
 # Lean         4    10
@@ -67,7 +64,7 @@ table(rowSums(data1$counts==0)==nsamples)
 
 lcpm.cutoff <- log2(10/seqdepth_median + 2/seqdepth_mean)
 library(RColorBrewer)
-col <- brewer.pal(nsamples, "Paired")
+col <- colorRampPalette(brewer.pal(12, "Paired"))(nsamples)
 
 lcpm <- cpm(data1, log=TRUE, prior.count=2)
 par(mfrow=c(1,2))
@@ -116,17 +113,11 @@ title(main="B. Normalised data",ylab="Log-cpm")
 
 # Unsupervised clustering of samples
 lcpm <- cpm(data2, log=TRUE)
-par(mfrow=c(1,2))
-col.group <- group
-levels(col.group) <-  brewer.pal(nlevels(col.group), "Set1")
-col.group <- as.character(col.group)
 col.race <- race
-levels(col.race) <-  brewer.pal(nlevels(col.race), "Set2")
+levels(col.race) <- brewer.pal(max(3, nlevels(col.race)), "Set2")[seq_len(nlevels(col.race))]
 col.race <- as.character(col.race)
-plotMDS(lcpm, labels=group, col=col.group)
-title(main="A. Obesity Category")
-plotMDS(lcpm, labels=race, col=col.race, dim=c(3,4))
-title(main="B. Race")
+plotMDS(lcpm, labels=race, col=col.race)
+title(main="Race")
 
 
 # design <- model.matrix(~0+group+race)
@@ -168,7 +159,7 @@ plotMD(efit, column=1, status=dt[,1], main=colnames(efit)[1], xlim=c(-3,13))
 
 # de.common <- which(dt[,1]!=0 & dt[,4]!=0)
 de.treat <- which(dt[,1]!=0)
-Ctrl.vs.Treat <- topTreat(efit, coef=1, n=Inf)
+Ctrl.vs.Treat <- topTable(efit, coef=1, n=Inf)
 up.gene <- row.names(Ctrl.vs.Treat[Ctrl.vs.Treat$adj.P.Val<0.05&Ctrl.vs.Treat$logFC>0,])
 #----------------#
 #  [1] "ZNF841"    "EPM2AIP1"  "KIF27"     "ZNF586"    "ZNF808"    "LINC01061" "ZMYM2"     "ZNF224"    "ZNF587"   
